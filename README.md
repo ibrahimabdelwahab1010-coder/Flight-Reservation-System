@@ -6,4 +6,4 @@
 | Inheritance      | Passenger/Agent extend Person; Economy/Business/FirstClass extend Ticket |
 | Abstraction      | abstract Person, abstract Ticket, interface Priced                    |
 | Polymorphism     | calculatePrice() / getTicketClass() / getRole() overridden            |
-| GUI (Bonus)      | MainFrame (Swing, 4 tabs)                                             |
+| GUI (Bonus)      | MainFrame                                          |
