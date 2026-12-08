@@ -2,10 +2,11 @@ import javax.swing.*;
 import javax.swing.table.DefaultTableModel;
 import java.awt.*;
 
+/** GUI (Bonus): Swing interface with 4 tabs. */
 public class MainFrame extends JFrame {
     private final ReservationSystem system = new ReservationSystem();
 
-    private DefaultTableModel flightModel, passengerModel, bookingModel;
+    private DefaultTableModel flightModel, passengerModel, agentModel, bookingModel;
     private JComboBox<Flight> bookFlightBox;
     private JComboBox<Passenger> bookPassengerBox;
     private JComboBox<String> classBox;
@@ -22,6 +23,7 @@ public class MainFrame extends JFrame {
         JTabbedPane tabs = new JTabbedPane();
         tabs.addTab("Flights", buildFlightsTab());
         tabs.addTab("Passengers", buildPassengersTab());
+        tabs.addTab("Agents", buildAgentsTab());
         tabs.addTab("Book Ticket", buildBookingTab());
         tabs.addTab("Bookings", buildBookingsListTab());
         add(tabs);
@@ -104,6 +106,42 @@ public class MainFrame extends JFrame {
         form.add(new JLabel("Name:")); form.add(name);
         form.add(new JLabel("Phone:")); form.add(phone);
         form.add(new JLabel("Passport:")); form.add(passport);
+        form.add(add); form.add(del);
+
+        JPanel p = new JPanel(new BorderLayout());
+        p.add(new JScrollPane(table), BorderLayout.CENTER);
+        p.add(form, BorderLayout.SOUTH);
+        return p;
+    }
+
+    // ---------- Agents tab ----------
+    private JPanel buildAgentsTab() {
+        agentModel = new DefaultTableModel(new String[]{"ID", "Name", "Phone"}, 0) {
+            public boolean isCellEditable(int r, int c) { return false; }
+        };
+        JTable table = new JTable(agentModel);
+
+        JTextField id = new JTextField(6), name = new JTextField(12), phone = new JTextField(10);
+        JButton add = new JButton("Add Agent"), del = new JButton("Delete Selected");
+
+        add.addActionListener(e -> {
+            try {
+                system.addAgent(new Agent(id.getText(), name.getText(), phone.getText()));
+                id.setText(""); name.setText(""); phone.setText("");
+                refreshAll();
+            } catch (RuntimeException ex) { error(ex.getMessage()); }
+        });
+        del.addActionListener(e -> {
+            int r = table.getSelectedRow();
+            if (r < 0) { error("Select an agent first"); return; }
+            system.removeAgent(system.getAgents().get(r));
+            refreshAll();
+        });
+
+        JPanel form = new JPanel(new FlowLayout(FlowLayout.LEFT));
+        form.add(new JLabel("ID:")); form.add(id);
+        form.add(new JLabel("Name:")); form.add(name);
+        form.add(new JLabel("Phone:")); form.add(phone);
         form.add(add); form.add(del);
 
         JPanel p = new JPanel(new BorderLayout());
@@ -196,6 +234,10 @@ public class MainFrame extends JFrame {
         passengerModel.setRowCount(0);
         for (Passenger p : system.getPassengers())
             passengerModel.addRow(new Object[]{p.getId(), p.getName(), p.getPhone(), p.getPassportNumber()});
+
+        agentModel.setRowCount(0);
+        for (Agent a : system.getAgents())
+            agentModel.addRow(new Object[]{a.getId(), a.getName(), a.getPhone()});
 
         bookingModel.setRowCount(0);
         for (Booking b : system.getBookings()) {
