@@ -4,10 +4,12 @@ import java.util.List;
 public class ReservationSystem {
     private final List<Flight> flights = new ArrayList<>();
     private final List<Passenger> passengers = new ArrayList<>();
+    private final List<Agent> agents = new ArrayList<>();
     private final List<Booking> bookings = new ArrayList<>();
 
     public List<Flight> getFlights() { return flights; }
     public List<Passenger> getPassengers() { return passengers; }
+    public List<Agent> getAgents() { return agents; }
     public List<Booking> getBookings() { return bookings; }
 
     public void addFlight(Flight f) {
@@ -37,6 +39,15 @@ public class ReservationSystem {
                 throw new IllegalStateException("Passenger has active bookings");
         passengers.remove(p);
     }
+
+    public void addAgent(Agent a) {
+        for (Agent x : agents)
+            if (x.getId().equals(a.getId()))
+                throw new IllegalArgumentException("Agent ID already exists");
+        agents.add(a);
+    }
+
+    public void removeAgent(Agent a) { agents.remove(a); }
 
     public Booking bookTicket(Passenger p, Flight f, String ticketClass) {
         int seat = f.reserveSeat();
@@ -75,5 +86,15 @@ public class ReservationSystem {
         addPassenger(new Passenger("P8", "Manar Alaa Eldeen Abdo", "01010000008", "A1000008"));
         addPassenger(new Passenger("P9", "Shahd Mohamed Kadry Mahmoud", "01010000009", "A1000009"));
         addPassenger(new Passenger("P10", "Donya Waleed Salah Marzouk", "01010000010", "A1000010"));
+        addAgent(new Agent("A1", "Khaled Mostafa Saleh", "01110000001"));
+        addAgent(new Agent("A2", "Nourhan Adel Fathy", "01110000002"));
+        addAgent(new Agent("A3", "Omar Hassan Mahdy", "01110000003"));
+        addAgent(new Agent("A4", "Salma Tarek Ibrahim", "01110000004"));
+        addAgent(new Agent("A5", "Karim Sherif Naguib", "01110000005"));
+        addAgent(new Agent("A6", "Mariam Samir Fouad", "01110000006"));
+        addAgent(new Agent("A7", "Hesham Gamal Anwar", "01110000007"));
+        addAgent(new Agent("A8", "Rania Mohsen Kamel", "01110000008"));
+        addAgent(new Agent("A9", "Tamer Essam Lotfy", "01110000009"));
+        addAgent(new Agent("A10", "Dina Yasser Gad", "01110000010"));
     }
 }
